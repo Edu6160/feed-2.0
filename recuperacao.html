@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Senha</title>
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+
+        .recovery-box {
+            background: #111;
+            width: 350px;
+            border-radius: 15px;
+            box-shadow: 0 0 15px #1b2ed9;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .header {
+            background: #1b2ed9;
+            padding: 20px;
+        }
+
+        .header h2 {
+            color: white;
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        p {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #1b2ed9;
+            border-radius: 10px;
+            background: black;
+            color: white;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #1b2ed9;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0d1ca0;
+        }
+
+        a {
+            color: #1b2ed9;
+            text-decoration: none;
+            display: block;
+            margin-top: 15px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="recovery-box">
+
+        <div class="header">
+            <h2>Recuperar Senha</h2>
+        </div>
+
+        <div class="content">
+            <p>Enviar link para seu e-mail</p>
+
+            <input type="email" placeholder="Digite seu e-mail">
+            <button>Enviar link</button>
+
+            <!-- VOLTAR PARA LOGIN -->
+            <a href="index.html">Voltar para tela de início</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

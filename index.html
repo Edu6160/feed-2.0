@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Escolar</title>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #000000, #001a4d, #0034a7);
+            background-size: 300% 300%;
+            animation: gradientMove 10s ease infinite;
+
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+
+            display: flex;
+            /* Usamos flex para posicionar os dois grandes blocos */
+            justify-content: space-evenly; /* Distribui o espaço entre os blocos */
+            align-items: center; /* Centraliza verticalmente o conteúdo dentro do body */
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* CONTEÚDO CENTRAL (Texto) */
+        .center-content {
+            text-align: left; /* Alinhamento do texto à esquerda */
+            
+            /* Removemos o 'position: absolute' daqui para usar o flexbox do body */
+            /* left: 12%; */ /* REMOVIDO */
+
+            /* Garante que o texto não se expanda demais e empurre os botões */
+            max-width: 50%; 
+            padding-left: 50px; /* Um pequeno espaçamento na esquerda, se necessário */
+            animation: fadeIn 1.5s ease forwards;
+        }
+
+        .header-text {
+            font-size: 4.2rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #1b2ed9;
+            text-shadow: 0 0 12px #1b2ed9, 0 0 28px #1b2ed9;
+            animation: glow 3s ease-in-out infinite alternate;
+            margin-bottom: 10px;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #1b2ed9; }
+            to { text-shadow: 0 0 25px #1b2ed9, 0 0 50px #1b2ed9; }
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* BOTÕES NA DIREITA */
+        .right-buttons {
+            /* Removemos o 'position: absolute' daqui para usar o flexbox do body */
+            /* position: absolute; */ /* REMOVIDO */
+            /* right: 90px; */ /* REMOVIDO */
+            
+            display: flex;
+            flex-direction: column;
+            gap: 35px;
+            padding-right: 50px; /* Um pequeno espaçamento na direita */
+            animation: slideRight 1.6s ease forwards;
+        }
+
+        @keyframes slideRight {
+            from { opacity: 0; transform: translateX(120px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .role-button {
+            background-color: transparent;
+            color: #ffffff;
+            border: 3px solid #1b2ed9;
+            padding: 16px 60px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            width: 260px;
+            text-align: center;
+            transition: 0.35s ease;
+            box-shadow: 0 0 12px #1b2ed9, 0 0 25px #1b2ed9;
+        }
+
+        .role-button:hover {
+            background-color: rgba(27, 46, 217, 0.25);
+            transform: scale(1.06);
+            box-shadow: 0 0 20px #1b2ed9, 0 0 45px #1b2ed9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="center-content">
+        <h1 class="header-text">FEEDBACK ESCOLAR</h1>
+        <p class="subtitle">Conectando o futuro ao presente</p>
+    </div>
+
+    <div class="right-buttons">
+        <a class="role-button" href="loginAluno.html">Sou Aluno</a>
+        <a class="role-button" href="loginGestor.html">Sou Gestor</a>
+    </div>
+
+</body>
+</html>
