@@ -92,20 +92,58 @@
     <div class="recovery-box">
 
         <div class="header">
-            <h2>Recuperar Senha</h2>
+            <h2 id="tituloRec">Recuperar Senha</h2>
         </div>
 
         <div class="content">
-            <p>Enviar link para seu e-mail</p>
+            <p id="textoInfo">Enviar link para seu e-mail</p>
 
-            <input type="email" placeholder="Digite seu e-mail">
-            <button>Enviar link</button>
+            <input id="email" type="email" placeholder="Digite seu e-mail">
+            <button onclick="enviarRecuperacao()">Enviar link</button>
 
-            <!-- VOLTAR PARA LOGIN -->
-            <a href="index.html">Voltar para tela de início</a>
+            <!-- VOLTA PARA LOGIN CORRESPONDENTE -->
+            <a id="voltarLogin">Voltar para tela de login</a>
         </div>
 
     </div>
+
+    <script>
+        // Captura o tipo (aluno ou gestor)
+        const params = new URLSearchParams(window.location.search);
+        const tipo = params.get("tipo");
+
+        const titulo = document.getElementById("tituloRec");
+        const textoInfo = document.getElementById("textoInfo");
+        const linkVoltar = document.getElementById("voltarLogin");
+
+        // Ajusta textos conforme o tipo
+        if (tipo === "aluno") {
+            titulo.textContent = "Recuperar Senha - Aluno";
+            textoInfo.textContent = "Enviaremos um link para recuperação da conta do aluno.";
+            linkVoltar.href = "login.html?tipo=aluno";
+        }
+        else if (tipo === "gestor") {
+            titulo.textContent = "Recuperar Senha - Gestão";
+            textoInfo.textContent = "Enviaremos um link para recuperação da conta da gestão.";
+            linkVoltar.href = "login.html?tipo=gestor";
+        }
+        else {
+            linkVoltar.href = "index.html"; // fallback
+        }
+
+        function enviarRecuperacao() {
+            const email = document.getElementById("email").value;
+
+            if (!email) {
+                alert("Digite seu e-mail!");
+                return;
+            }
+
+            console.log("ENVIANDO RECUPERAÇÃO:", { email, tipo });
+
+            alert("Se o e-mail existir, enviaremos a recuperação!");
+        }
+    </script>
 
 </body>
 </html>

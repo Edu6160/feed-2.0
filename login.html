@@ -77,16 +77,51 @@
 <body>
 
     <div class="login-box">
-        <h2>Login</h2>
+        <h2 id="tituloLogin">Login</h2>
 
-        <input type="email" placeholder="Digite seu e-mail">
-        <input type="password" placeholder="Digite sua senha">
+        <input id="email" type="email" placeholder="Digite seu e-mail">
+        <input id="senha" type="password" placeholder="Digite sua senha">
 
-        <button>Entrar</button>
+        <button onclick="fazerLogin()">Entrar</button>
 
-        <!-- BOTÃO PARA IR PARA RECUPERAÇÃO -->
         <a href="recuperacao.html">Esqueceu a senha?</a>
     </div>
+
+    <script>
+        // Lê o tipo de login pela URL
+        const params = new URLSearchParams(window.location.search);
+        const tipo = params.get("tipo"); // aluno ou gestor
+
+        // Atualiza o texto da página
+        const titulo = document.getElementById("tituloLogin");
+
+        if (tipo === "aluno") {
+            titulo.textContent = "Login do Aluno";
+        } else if (tipo === "gestor") {
+            titulo.textContent = "Login do Gestor";
+        }
+
+        // Função de Login simulada
+        function fazerLogin() {
+            const email = document.getElementById("email").value;
+            const senha = document.getElementById("senha").value;
+
+            if (!email || !senha) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            // Aqui você envia para o backend: email, senha e tipo
+            console.log("LOGANDO:", { email, senha, tipo });
+
+            // Redirecionamento após login
+            if (tipo === "aluno") {
+                window.location.href = "alunoHome.html";
+            } else if (tipo === "gestor") {
+                window.location.href = "telagestao.html";
+            }
+        }
+    </script>
 
 </body>
 </html>
