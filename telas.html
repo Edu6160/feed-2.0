@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Feedback - Painel do Aluno</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    /* Variáveis de Cores (Tema Escuro - Padrão) */
+    :root {
+        --color-background-dark: #000000;
+        --color-sidebar-dark: #000000;
+        --color-card-bg: #ffffff; /* Fundo do card no conteúdo principal */
+        --color-content-bg: #000000; /* Fundo do Content */
+        --color-accent-blue: #00a2ff;
+        --color-accent-darker: #007bbd;
+        --color-text-light: #ffffff;
+        --color-text-dark: #1f2937;
+        --color-divider-dark: #333333;
+        --color-warning: #f59e0b; /* Amarelo para favoritar */
+        --color-self-post: #22c55e; /* Verde para post próprio */
+        --color-card-border: #f9fafb; /* Borda leve para card */
+        --color-text-subtle: #6b7280;
+    }
+    
+    /* Variáveis de Cores (Tema Claro) */
+    .light-mode {
+        --color-background-dark: #f3f4f6; /* Fundo claro geral */
+        --color-sidebar-dark: #ffffff; /* Sidebar claro */
+        --color-card-bg: #ffffff;
+        --color-content-bg: #f3f4f6;
+        --color-text-light: #1f2937; /* Texto escuro na sidebar */
+        --color-text-dark: #1f2937; /* Texto escuro no conteúdo */
+        --color-divider-dark: #e5e7eb;
+        --color-card-border: #ffffff;
+        --color-text-subtle: #9ca3af;
+    }
+
+    /* Core Layout */
+    body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        font-family: 'Inter', sans-serif;
+        background-color: var(--color-background-dark);
+        color: var(--color-text-light);
+        min-height: 100vh;
+        height: 100vh;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+        width: 260px;
+        background-color: var(--color-sidebar-dark);
+        padding: 20px 10px;
+        color: var(--color-text-light);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .sidebar h1 {
+        font-size: 24px;
+        margin: 0 10px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--color-divider-dark);
+        text-align: center;
+    }
+    
+    .menu-button {
+        color: var(--color-text-light);
+    }
+    
+    /* Conteúdo principal (Ajustado para Rolagem) */
+    .content {
+        flex: 1;
+        padding: 25px;
+        overflow-y: auto; 
+        background-color: var(--color-content-bg);
+    }
+
+    .content-card {
+        background-color: var(--color-card-bg);
+        color: var(--color-text-dark);
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    .content h2 {
+        color: var(--color-text-dark);
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    /* FEEDBACK CARD */
+    .feedback-card-aluno {
+        background-color: var(--color-card-border);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 5px solid var(--color-accent-blue);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .feedback-meta {
+        color: var(--color-text-subtle);
+    }
+    
+    /* ------------------------------------- */
+    /* FORM STYLES & BUTTONS */
+    /* ------------------------------------- */
+    .cadastro-form input[type="text"],
+    .cadastro-form input[type="email"],
+    .cadastro-form select,
+    .cadastro-form textarea {
+        color: var(--color-text-dark);
+        background-color: var(--color-card-border);
+        border: 1px solid var(--color-divider-dark);
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 16px;
+        box-sizing: border-box; /* Garante que o padding não aumente o width */
+    }
+    
+    .delete-button {
+        background-color: #ef4444; /* Vermelho para Excluir */
+        color: white;
+        border: 1px solid #b91c1c;
+    }
+    .delete-button:hover {
+        background-color: #b91c1c;
+    }
+    .edit-button {
+        background-color: #3b82f6; /* Azul moderado para Editar */
+        color: white;
+        border: 1px solid #1e40af;
+    }
+    .edit-button:hover {
+        background-color: #1e40af;
+    }
+
+    /* Estilos Ativos */
+    .like-button.liked {
+        background-color: var(--color-accent-blue);
+        color: white;
+        border-color: var(--color-accent-darker);
+    }
+
+    .favorite-button.favorited {
+        background-color: var(--color-warning);
+        color: var(--color-text-dark);
+        border-color: #d97706;
+    }
+
+    /* Adicionei o restante do CSS para manter a funcionalidade do formulário e menu */
+    .blue { color: var(--color-accent-blue); }
+    .profile-section { display: flex; flex-direction: column; align-items: center; padding: 15px 0; margin-bottom: 15px; border-bottom: 1px solid var(--color-divider-dark); }
+    .photo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--color-accent-blue); display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px; box-shadow: 0 0 0 3px rgba(0, 162, 255, 0.5); }
+    .username { font-weight: 600; font-size: 18px; }
+    .sub { font-size: 14px; color: var(--color-text-subtle); }
+    .menu-button { background-color: transparent; width: 100%; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; gap: 15px; cursor: pointer; font-size: 16px; transition: background-color 0.2s, color 0.2s; font-weight: 500; border: none; }
+    .menu-button:hover { background-color: #222222; }
+    .menu-button.active { background-color: var(--color-accent-blue); color: white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+    .menu-button.active:hover { background-color: var(--color-accent-darker); }
+    .logout-button { margin-top: auto; color: #dc2626; font-weight: 600; }
+    .logout-button:hover { background-color: #dc2626; color: white; }
+    .emoji { font-size: 20px; }
+    .feedback-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .feedback-meta strong { color: var(--color-text-dark); font-size: 15px; }
+    .feedback-text { font-size: 16px; line-height: 1.5; margin-bottom: 15px; }
+    .feedback-actions { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+    .action-button { display: flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 0.2s, transform 0.1s; border: 1px solid #d1d5db; background-color: white; color: #4b5563; white-space: nowrap; }
+    .action-button:hover { background-color: #f3f4f6; }
+    .cadastro-form { display: flex; flex-direction: column; gap: 15px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { margin-bottom: 5px; font-weight: 600; font-size: 14px; color: #374151; }
+    .cadastro-form textarea { resize: vertical; min-height: 120px; }
+    .cadastro-form select { -webkit-appearance: none; -moz-appearance: none; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="%234b5563" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.658C1.885 5.018 2.385 4 3.204 4h9.592c.82 0 1.32 1.018.753 1.658L8.753 11.14a.92.92 0 0 1-1.506 0z"/></svg>'); background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
+    .submit-btn { width: 100%; padding: 12px; background: var(--color-accent-blue); border: none; border-radius: 8px; color: white; font-size: 1.1rem; cursor: pointer; margin-top: 10px; font-weight: bold; transition: background-color 0.2s; }
+    .submit-btn:hover { background: var(--color-accent-darker); }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h1>Painel <span class="blue">Aluno</span></h1>
+
+    <div class="profile-section">
+        <div class="photo">J</div>
+        <div class="username">João</div>
+        <div class="sub">Aluno</div>
+    </div>
+    
+    <div class="menu-container">
+        <button class="menu-button active" id="feedbacksButton">
+            <span class="emoji">👀</span> Mural de Feedbacks
+        </button>
+        <button class="menu-button" id="cadastroButton">
+            <span class="emoji">📝</span> Cadastrar Feedback
+        </button>
+        <button class="menu-button" id="favoritosButton">
+            <span class="emoji">⭐</span> Meus Favoritos
+        </button>
+        <button class="menu-button" id="settingsButton">
+            <span class="emoji">⚙️</span> Configurações
+        </button>
+        <button class="menu-button logout-button" onclick="alert('Voltando para a tela de Início...'); window.location.href='index.html'">
+            <span class="emoji">🚪</span> Sair
+        </button>
+    </div>
+</div>
+
+<div class="content">
+    <div id="mainContentArea">
+    </div>
+</div>
+
+<script>
+    const mainContentArea = document.getElementById('mainContentArea');
+    const feedbacksButton = document.getElementById('feedbacksButton');
+    const cadastroButton = document.getElementById('cadastroButton');
+    const favoritosButton = document.getElementById('favoritosButton');
+    const settingsButton = document.getElementById('settingsButton'); 
+    const menuButtons = [feedbacksButton, cadastroButton, favoritosButton, settingsButton];
+    const loggedInUser = "João"; // Variável que representa o aluno logado
+    
+    let lastFeedbackId = 0; 
+
+    // O campo 'isMine' foi adicionado para simplificar as verificações de exclusão/edição,
+    // garantindo que SÓ os posts CRIADOS por João nesta sessão podem ser editados/excluídos.
+    // Os posts iniciais, mesmo que no nome de João, são tratados como "dados estáticos" (como se viessem de um DB/outra sessão)
+    const initialFeedbacks = [
+        { id: 1, aluno: "Maria P.", comentario: "Sugiro mais exercícios práticos de programação, principalmente em JavaScript. Estão ajudando muito!", data: "27/Nov", likes: 8, isLiked: false, isFavorited: false, categoria: "Sugestão", isMine: false },
+        { id: 2, aluno: "Professor X", comentario: "As aulas de cálculo estão muito claras, excelente material e didática!", data: "28/Nov", likes: 15, isLiked: false, isFavorited: false, categoria: "Elogio", isMine: false },
+        { id: 3, aluno: "Lucas G.", comentario: "O laboratório de física está sempre bem organizado e com equipamentos novos. Bom trabalho!", data: "26/Nov", likes: 22, isLiked: false, isFavorited: false, categoria: "Elogio", isMine: false },
+        { id: 4, aluno: "Ana F.", comentario: "Houve um problema com o link do material de leitura da semana passada. Poderiam verificar o arquivo PDF?", data: "25/Nov", likes: 3, isLiked: false, isFavorited: false, categoria: "Problema", isMine: false },
+        { id: 5, aluno: "Pedro C.", comentario: "Adorei o novo projeto de robótica. Poderíamos ter mais atividades assim.", data: "29/Nov", likes: 12, isLiked: false, isFavorited: false, categoria: "Sugestão", isMine: false },
+        { id: 6, aluno: "Mariana R.", comentario: "A biblioteca virtual está demorando para carregar. Alguém mais notou?", data: "30/Nov", likes: 5, isLiked: false, isFavorited: false, categoria: "Problema", isMine: false },
+        { id: 7, aluno: "Gabriel S.", comentario: "O módulo de História Antiga foi muito envolvente, parabéns à professora!", data: "01/Dez", likes: 18, isLiked: false, isFavorited: false, categoria: "Elogio", isMine: false },
+        { id: 8, aluno: "Camila B.", comentario: "Falta um canal de comunicação mais rápido para dúvidas fora do horário de aula.", data: "01/Dez", likes: 10, isLiked: false, isFavorited: false, categoria: "Sugestão", isMine: false },
+        { id: 9, aluno: "Rafa M.", comentario: "Gostei da nova interface do sistema de notas. Mais intuitiva.", data: "02/Dez", likes: 7, isLiked: false, isFavorited: false, categoria: "Elogio", isMine: false },
+        { id: 10, aluno: "Felipe L.", comentario: "Os horários das monitorias de Química estão conflitantes. Preciso de ajuda para conciliar.", data: "02/Dez", likes: 4, isLiked: false, isFavorited: false, categoria: "Problema", isMine: false },
+    ];
+    lastFeedbackId = Math.max(...initialFeedbacks.map(f => f.id));
+    let feedbacks = initialFeedbacks;
+    // ----------------------------------------------------
+
+    // --- Lógica de Tema Claro/Escuro ---
+    function getTheme() {
+        return localStorage.getItem('theme') || 'dark';
+    }
+
+    function setTheme(theme) {
+        localStorage.setItem('theme', theme);
+        const themeSelect = document.getElementById('theme-select');
+        
+        if (theme === 'light') {
+            document.body.classList.add('light-mode');
+            if (themeSelect) themeSelect.value = 'light';
+        } else {
+            document.body.classList.remove('light-mode');
+            if (themeSelect) themeSelect.value = 'dark';
+        }
+
+        const activeButton = menuButtons.find(btn => btn.classList.contains('active'));
+        if (activeButton === feedbacksButton || activeButton === favoritosButton) {
+            renderFeedbacksScreen(activeButton === favoritosButton);
+        } else if (activeButton === cadastroButton) {
+            renderCadastroScreen();
+        } else if (activeButton === settingsButton) {
+            renderSettingsScreen();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTheme(getTheme());
+    });
+
+    // --- Helper functions ---
+
+    function setActiveButton(activeButton) {
+        menuButtons.forEach(button => {
+            button.classList.remove('active');
+        });
+        if (activeButton) {
+            activeButton.classList.add('active');
+        }
+    }
+
+    function updateFeedbacks(newFeedbacks) {
+        feedbacks = newFeedbacks;
+        // Re-renderiza a tela atual após a mudança
+        const activeButton = menuButtons.find(btn => btn.classList.contains('active'));
+        if (activeButton === feedbacksButton) {
+            renderFeedbacksScreen(false);
+        } else if (activeButton === favoritosButton) {
+            renderFeedbacksScreen(true);
+        } else if (activeButton === cadastroButton) {
+            // Se estiver na tela de cadastro ou edição, não faz nada
+        } else if (activeButton === settingsButton) {
+            renderSettingsScreen();
+        }
+    }
+
+    // --- Ações de Feedback ---
+
+    function handleLike(id) {
+        const newFeedbacks = feedbacks.map(f => {
+            if (f.id === id) {
+                // Permite dar like em qualquer post (incluindo os próprios, diferente do seu código original)
+                // Se quiser manter a restrição:
+                // if (f.aluno === loggedInUser && f.isMine) { alert('Você não pode dar "Gostei" no seu próprio feedback.'); return f; }
+                const newLikes = f.isLiked ? f.likes - 1 : f.likes + 1;
+                return { ...f, likes: newLikes, isLiked: !f.isLiked };
+            }
+            return f;
+        });
+        updateFeedbacks(newFeedbacks);
+    }
+
+    function handleFavorite(id) {
+        const newFeedbacks = feedbacks.map(f => {
+            if (f.id === id) {
+                // CORREÇÃO: Inverte o estado de favoritado
+                return { ...f, isFavorited: !f.isFavorited };
+            }
+            return f;
+        });
+        updateFeedbacks(newFeedbacks);
+    }
+
+    function handleDelete(id) {
+        const feedbackToDelete = feedbacks.find(f => f.id === id);
+        
+        // CORREÇÃO: Agora usa a nova flag 'isMine' que é TRUE apenas para os feedbacks CRIADOS na sessão atual.
+        if (!feedbackToDelete.isMine) {
+            alert('Você só pode excluir os feedbacks que você mesmo cadastrou NESTA sessão.');
+            return;
+        }
+
+        if (!confirm('Tem certeza que deseja excluir este feedback? Esta ação não pode ser desfeita.')) {
+            return;
+        }
+        
+        const newFeedbacks = feedbacks.filter(f => f.id !== id);
+        alert('Feedback excluído com sucesso.');
+        updateFeedbacks(newFeedbacks);
+    }
+
+    // --- TELA DE EDIÇÃO ---
+
+    function renderEditScreen(feedback) {
+        // Não define um botão ativo, apenas muda a área de conteúdo
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>✏️ Editar Feedback #${feedback.id}</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Faça as alterações necessárias no seu feedback.
+                </p>
+                
+                <form class="cadastro-form" id="editFeedbackForm">
+                    
+                    <div class="form-group">
+                        <label for="edit-nome-aluno">Seu Nome</label>
+                        <input type="text" id="edit-nome-aluno" value="${feedback.aluno}" required readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-categoria">Categoria do Feedback</label>
+                        <select id="edit-categoria" required>
+                            <option value="Sugestão">Sugestão de Melhoria</option>
+                            <option value="Elogio">Elogio</option>
+                            <option value="Problema">Relato de Problema/Bug</option>
+                            <option value="Geral">Dúvida/Geral</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit-comentario">Seu Comentário Detalhado</label>
+                        <textarea id="edit-comentario" rows="5" placeholder="Descreva seu feedback..." required>${feedback.comentario}</textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Salvar Edição
+                    </button>
+                    <button type="button" class="action-button" onclick="renderFeedbacksScreen(false)" style="background: #9ca3af; color: white; border: none; margin-top: 5px; width: 100%;">
+                        Cancelar
+                    </button>
+                </form>
+            </div>
+        `;
+
+        document.getElementById('edit-categoria').value = feedback.categoria; // Define a categoria correta
+        
+        document.getElementById('editFeedbackForm').addEventListener('submit', (e) => handleEditSubmit(e, feedback.id));
+    }
+
+    function handleEditSubmit(event, id) {
+        event.preventDefault();
+        
+        const categoria = document.getElementById('edit-categoria').value;
+        const comentario = document.getElementById('edit-comentario').value;
+
+        if (comentario.length < 10) {
+            alert('O comentário deve ter pelo menos 10 caracteres.');
+            return;
+        }
+
+        const newFeedbacks = feedbacks.map(f => {
+            if (f.id === id) {
+                return { ...f, comentario: comentario, categoria: categoria };
+            }
+            return f;
+        });
+
+        updateFeedbacks(newFeedbacks);
+        alert('Feedback editado com sucesso!');
+        renderFeedbacksScreen(false); // Retorna para o mural
+    }
+
+    // --- Renderização do Card de Feedback ---
+
+    function createFeedbackCard(feedback) {
+        const likedClass = feedback.isLiked ? 'liked' : '';
+        const favoritedClass = feedback.isFavorited ? 'favorited' : '';
+        const heartEmoji = feedback.isLiked ? '💙' : '🤍'; 
+        const starEmoji = feedback.isFavorited ? '⭐' : '☆';
+        
+        // CORREÇÃO: Usa a flag 'isMine'
+        const isSelfPost = feedback.isMine; 
+
+        const card = document.createElement('div');
+        card.className = 'feedback-card-aluno';
+        
+        // Aplica a cor da borda dependendo se é post próprio cadastrado por João
+        if (isSelfPost) {
+            card.style.borderLeft = `5px solid ${getComputedStyle(document.documentElement).getPropertyValue('--color-self-post')}`;
+        } else {
+            card.style.borderLeft = `5px solid ${getComputedStyle(document.documentElement).getPropertyValue('--color-accent-blue')}`;
+        }
+
+        let deleteButtonHTML = '';
+        let editButtonHTML = '';
+        if (isSelfPost) {
+            editButtonHTML = `
+                <button class="action-button edit-button" data-id="${feedback.id}" data-action="edit">
+                    <span class="emoji">✏️</span> Editar
+                </button>
+            `;
+            deleteButtonHTML = `
+                <button class="action-button delete-button" data-id="${feedback.id}" data-action="delete">
+                    <span class="emoji">🗑️</span> Excluir
+                </button>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="feedback-header">
+                <div class="feedback-meta">
+                    Postado por <strong>${isSelfPost ? 'Você (João)' : feedback.aluno}</strong>
+                    <br>${feedback.data} | Categoria: ${feedback.categoria}
+                </div>
+            </div>
+            <div class="feedback-text">${feedback.comentario}</div>
+            <div class="feedback-actions">
+                <button class="action-button like-button ${likedClass}" data-id="${feedback.id}" data-action="like">
+                    <span class="emoji">${heartEmoji}</span> ${feedback.likes} Gostei
+                </button>
+                <button class="action-button favorite-button ${favoritedClass}" data-id="${feedback.id}" data-action="favorite">
+                    <span class="emoji">${starEmoji}</span> Favoritar
+                </button>
+                ${editButtonHTML}
+                ${deleteButtonHTML}
+            </div>
+        `;
+        
+        // Adiciona event listeners dinamicamente
+        card.querySelector('.like-button').addEventListener('click', () => handleLike(feedback.id));
+        card.querySelector('.favorite-button').addEventListener('click', () => handleFavorite(feedback.id));
+        
+        if (isSelfPost) {
+            card.querySelector('.delete-button').addEventListener('click', () => handleDelete(feedback.id));
+            // Adiciona listener para Edição
+            card.querySelector('.edit-button').addEventListener('click', () => renderEditScreen(feedback));
+        }
+
+        return card;
+    }
+
+    // --- TELA 1: MURAL DE FEEDBACKS ---
+    
+    function renderFeedbacksScreen(showFavoritesOnly = false) {
+        setActiveButton(showFavoritesOnly ? favoritosButton : feedbacksButton);
+        
+        let feedbacksToRender = [...feedbacks]; 
+        
+        if (showFavoritesOnly) {
+            // CORREÇÃO: Filtra APENAS os favoritados
+            feedbacksToRender = feedbacksToRender.filter(f => f.isFavorited);
+        } else {
+            // No mural, coloca o próprio post (isMine) no topo e depois ordena por likes
+            feedbacksToRender.sort((a, b) => {
+                if (a.isMine && !b.isMine) return -1;
+                if (!a.isMine && b.isMine) return 1;
+                return b.likes - a.likes; // Ordena por likes
+            });
+        }
+        
+        const title = showFavoritesOnly 
+            ? '⭐ Meus Feedbacks Favoritos' 
+            : '👀 Mural de Feedbacks dos Alunos';
+        
+        let feedbackListHTML = '';
+        if (feedbacksToRender.length > 0) {
+            // Renderiza cada card separadamente para que os event listeners funcionem corretamente
+            const feedbackListContainer = document.createElement('div');
+            feedbackListContainer.className = 'feedback-list';
+            feedbacksToRender.forEach(f => {
+                feedbackListContainer.appendChild(createFeedbackCard(f));
+            });
+            feedbackListHTML = feedbackListContainer.outerHTML; // Obtém o HTML de todos os cards renderizados
+        } else {
+            feedbackListHTML = `<p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; text-align: center; padding: 20px;">${showFavoritesOnly ? 'Você ainda não marcou nenhum feedback como favorito.' : 'Nenhum feedback cadastrado ainda.'}</p>`;
+        }
+        
+        // Remove a renderização anterior antes de adicionar a nova para evitar duplicidade de listeners
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>${title}</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Veja o que outros alunos estão comentando e use o botão "Gostei" para apoiar os feedbacks! (Seu post cadastrado recentemente está com uma barra lateral verde e tem botões de **Editar** e **Excluir**).
+                </p>
+                ${feedbackListHTML}
+            </div>
+        `;
+
+        // Se houver cards renderizados, os listeners de like/favorite/delete/edit já estão adicionados via createFeedbackCard
+    }
+
+    // --- TELA 2: CADASTRO DE NOVO FEEDBACK ---
+
+    function handleNewFeedback(event) {
+        event.preventDefault();
+        
+        const nome = document.getElementById('nome-aluno').value; 
+        const categoria = document.getElementById('categoria').value;
+        const comentario = document.getElementById('comentario').value;
+
+        if (comentario.length < 10) {
+            alert('O comentário deve ter pelo menos 10 caracteres.');
+            return;
+        }
+
+        lastFeedbackId++; // Incrementa o ID para garantir exclusividade
+        const newId = lastFeedbackId;
+        const today = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }).replace('.', '');
+
+        const newFeedback = {
+            id: newId,
+            aluno: nome, 
+            comentario: comentario,
+            data: today,
+            likes: 0,
+            isLiked: false, 
+            isFavorited: false,
+            categoria: categoria,
+            isMine: true // NOVO: Marca como post do aluno logado
+        };
+
+        const newFeedbacks = [newFeedback, ...feedbacks]; // Adiciona no topo
+        updateFeedbacks(newFeedbacks);
+
+        alert('Feedback cadastrado com sucesso!\nSeu comentário será exibido no mural.');
+        renderFeedbacksScreen(); 
+    }
+
+    function renderCadastroScreen() {
+        setActiveButton(cadastroButton);
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>📝 Cadastrar Novo Feedback</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Sua opinião é muito importante, **${loggedInUser}**. Por favor, preencha os detalhes.
+                </p>
+                
+                <form class="cadastro-form" id="feedbackForm">
+                    
+                    <div class="form-group">
+                        <label for="nome-aluno">Seu Nome</label>
+                        <input type="text" id="nome-aluno" value="${loggedInUser}" required readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="categoria">Categoria do Feedback</label>
+                        <select id="categoria" required>
+                            <option value="Sugestão">Sugestão de Melhoria</option>
+                            <option value="Elogio">Elogio</option>
+                            <option value="Problema">Relato de Problema/Bug</option>
+                            <option value="Geral">Dúvida/Geral</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="comentario">Seu Comentário Detalhado</label>
+                        <textarea id="comentario" rows="5" placeholder="Descreva seu feedback..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Enviar Feedback
+                    </button>
+                </form>
+            </div>
+        `;
+        
+        document.getElementById('feedbackForm').addEventListener('submit', handleNewFeedback);
+    }
+    
+    // --- TELA 3: CONFIGURAÇÕES (Com Modo Claro/Escuro) ---
+
+    function renderSettingsScreen() {
+        setActiveButton(settingsButton); 
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>⚙️ Configurações da Conta</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Gerencie suas informações pessoais e preferências.
+                </p>
+                <form class="cadastro-form" onsubmit="event.preventDefault(); alert('Configurações salvas!');">
+
+                    <h3>Detalhes do Perfil</h3>
+
+                    <div class="form-group">
+                        <label for="name">Nome Completo</label>
+                        <input type="text" id="name" value="${loggedInUser}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" value="joao@aluno.com" required>
+                    </div>
+
+                    <h3>Preferências</h3>
+
+                    <div class="form-group">
+                        <label for="theme-select">Tema do Painel</label>
+                        <select id="theme-select" onchange="setTheme(this.value)">
+                            <option value="dark">Escuro (Padrão)</option>
+                            <option value="light">Claro</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Salvar Alterações</button>
+                </form>
+            </div>
+        `;
+        // Define o valor do seletor de tema com base no tema atual
+        document.getElementById('theme-select').value = getTheme();
+    }
+    
+    // --- Event Listeners and Initialization ---
+
+    feedbacksButton.addEventListener('click', () => renderFeedbacksScreen(false));
+    cadastroButton.addEventListener('click', renderCadastroScreen);
+    favoritosButton.addEventListener('click', () => renderFeedbacksScreen(true));
+    settingsButton.addEventListener('click', renderSettingsScreen); 
+
+    // Initial load: Render the Feedbacks screen by default
+    document.addEventListener('DOMContentLoaded', () => renderFeedbacksScreen(false));
+
+    // Custom alert function (Mantida)
+    function alert(message) {
+        console.log(`[USER ALERT]: ${message}`);
+        const tempDiv = document.createElement('div');
+        tempDiv.style.cssText = `
+            position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%);
+            background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            z-index: 1000; font-family: Inter, sans-serif; color: black;
+            text-align: center; max-width: 90%;
+        `;
+        tempDiv.innerHTML = `
+            <p style="margin-bottom: 15px; font-size: 16px;">${message.replace(/\n/g, '<br')}</p>
+            <button onclick="this.parentNode.remove()" style="background:var(--color-accent-blue); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-weight: bold;">OK</button>
+        `;
+        document.body.appendChild(tempDiv);
+    }
+</script>
+
+</body>
+</html>

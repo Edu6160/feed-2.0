@@ -3,128 +3,554 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>App Feedback</title>
-
+<title>App Feedback - Painel de Gestão</title>
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+    /* Variáveis de Cores (Tema Escuro - Padrão) */
+    :root {
+        --color-background-dark: #000000;
+        --color-sidebar-dark: #000000;
+        --color-card-bg: #ffffff; /* Fundo do card no conteúdo principal */
+        --color-content-bg: #000000; /* Fundo do Content */
+        --color-accent-blue: #00a2ff;
+        --color-accent-darker: #007bbd;
+        --color-text-light: #ffffff;
+        --color-text-dark: #1f2937;
+        --color-divider-dark: #333333;
+        --color-warning: #f59e0b; /* Amarelo para destaque */
+        --color-self-post: #22c55e; /* Verde para post próprio do aluno */
+        --color-gestao-response: #e91e63; /* Rosa para Resposta da Gestão */
+        --color-card-border: #f9fafb; /* Borda leve para card */
+        --color-text-subtle: #6b7280;
+    }
+    
+    /* Variáveis de Cores (Tema Claro) */
+    .light-mode {
+        --color-background-dark: #f3f4f6; /* Fundo claro geral */
+        --color-sidebar-dark: #ffffff; /* Sidebar claro */
+        --color-card-bg: #ffffff;
+        --color-content-bg: #f3f4f6;
+        --color-text-light: #1f2937; /* Texto escuro na sidebar */
+        --color-text-dark: #1f2937; /* Texto escuro no conteúdo */
+        --color-divider-dark: #e5e7eb;
+        --color-card-border: #ffffff;
+        --color-text-subtle: #9ca3af;
+    }
+
+    /* Core Layout */
     body {
         margin: 0;
         padding: 0;
         display: flex;
-        font-family: Arial, sans-serif;
-        background-color: #7a7a7a;
+        font-family: 'Inter', sans-serif;
+        background-color: var(--color-background-dark);
+        color: var(--color-text-light);
+        min-height: 100vh;
+        height: 100vh;
     }
 
+    /* Sidebar Styles */
     .sidebar {
         width: 260px;
-        background-color: #2b2b2b;
-        height: 95vh;
-        margin: 10px;
-        border-radius: 10px;
-        padding: 20px;
-        color: white;
+        background-color: var(--color-sidebar-dark);
+        padding: 20px 10px;
+        color: var(--color-text-light);
         display: flex;
         flex-direction: column;
-        align-items: center;
+        gap: 10px;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.5);
     }
 
     .sidebar h1 {
-        font-size: 26px;
-        margin: 0;
-        margin-bottom: 10px;
+        font-size: 24px;
+        margin: 0 10px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--color-divider-dark);
+        text-align: center;
+    }
+    
+    /* Conteúdo principal (Ajustado para Rolagem) */
+    .content {
+        flex: 1;
+        padding: 25px;
+        overflow-y: auto; 
+        background-color: var(--color-content-bg);
     }
 
-    .blue {
-        color: #1a73e8;
-    }
-
-    .photo {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
-        background-color: rgb(12, 126, 255);
-        margin: 15px 0;
-    }
-
-    .username {
-        font-weight: bold;
-        font-size: 20px;
-    }
-
-    .sub {
-        font-size: 17px;
+    .content-card {
+        background-color: var(--color-card-bg);
+        color: var(--color-text-dark);
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         margin-bottom: 20px;
     }
 
-    .menu-button {
-        background-color: #424242;
-        width: 100%;
-        padding: 12px;
+    .content h2 {
+        color: var(--color-text-dark);
+        margin-top: 0;
+        margin-bottom: 20px;
+        font-size: 28px;
+        font-weight: 700;
+    }
+    
+    /* FEEDBACK CARD (Igual ao do aluno) */
+    .feedback-card-gestao {
+        background-color: var(--color-card-border);
+        padding: 20px;
         border-radius: 8px;
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        cursor: pointer;
+        margin-bottom: 15px;
+        border-left: 5px solid var(--color-accent-blue);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .feedback-meta {
+        color: var(--color-text-subtle);
+    }
+
+    /* RESPOSTA DA GESTÃO (Novo Estilo) */
+    .response-card {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #e0f2f7; /* Fundo azul claro */
+        border-radius: 6px;
+        border-left: 4px solid var(--color-gestao-response);
+        font-size: 14px;
+        color: #374151;
+    }
+    .response-card strong {
+        color: var(--color-gestao-response);
+    }
+
+    /* ------------------------------------- */
+    /* FORM STYLES & BUTTONS */
+    /* ------------------------------------- */
+    .cadastro-form input[type="text"],
+    .cadastro-form input[type="email"],
+    .cadastro-form select,
+    .cadastro-form textarea {
+        color: var(--color-text-dark);
+        background-color: var(--color-card-border);
+        border: 1px solid var(--color-divider-dark);
+        padding: 10px;
+        border-radius: 6px;
         font-size: 16px;
+        box-sizing: border-box; 
     }
-
-    .menu-button:hover {
-        background-color: #1a73e8;
+    
+    .action-button { 
+        display: flex; align-items: center; gap: 5px; padding: 8px 12px; 
+        border-radius: 50px; cursor: pointer; font-size: 14px; font-weight: 600; 
+        transition: background-color 0.2s, transform 0.1s; border: 1px solid #d1d5db; 
+        background-color: white; color: #4b5563; white-space: nowrap; 
     }
-
-    .emoji {
-        font-size: 20px;
-    }
-
-    /* Conteúdo principal */
-    .content {
-        flex: 1;
-        background-color: black;
-        height: 95vh;
-        margin: 10px;
-        border-radius: 10px;
-        padding: 25px;
+    .action-button:hover { background-color: #f3f4f6; }
+    
+    .respond-button {
+        background-color: var(--color-gestao-response); /* Cor de Destaque */
         color: white;
+        border: 1px solid #c2185b;
+    }
+    .respond-button:hover {
+        background-color: #c2185b;
     }
 
-    .welcome-card {
-        background: linear-gradient(90deg, #0a2e6b, #1b69d8);
-        padding: 20px 30px;
-        border-radius: 15px;
-        max-width: 700px;
-    }
-
-    .welcome-card h2 {
-        margin: 0;
-        margin-bottom: 5px;
-    }
+    /* Estilos de Perfil e Menu (Copied from Student Panel) */
+    .blue { color: var(--color-accent-blue); }
+    .profile-section { display: flex; flex-direction: column; align-items: center; padding: 15px 0; margin-bottom: 15px; border-bottom: 1px solid var(--color-divider-dark); }
+    .photo { width: 64px; height: 64px; border-radius: 50%; background-color: var(--color-accent-blue); display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px; box-shadow: 0 0 0 3px rgba(0, 162, 255, 0.5); }
+    .username { font-weight: 600; font-size: 18px; }
+    .sub { font-size: 14px; color: var(--color-text-subtle); }
+    .menu-button { background-color: transparent; width: 100%; padding: 12px 15px; border-radius: 8px; display: flex; align-items: center; gap: 15px; cursor: pointer; font-size: 16px; transition: background-color 0.2s, color 0.2s; font-weight: 500; border: none; }
+    .menu-button:hover { background-color: #222222; }
+    .menu-button.active { background-color: var(--color-accent-blue); color: white; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+    .menu-button.active:hover { background-color: var(--color-accent-darker); }
+    .logout-button { margin-top: auto; color: #dc2626; font-weight: 600; }
+    .logout-button:hover { background-color: #dc2626; color: white; }
+    .emoji { font-size: 20px; }
+    .feedback-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .feedback-meta strong { color: var(--color-text-dark); font-size: 15px; }
+    .feedback-text { font-size: 16px; line-height: 1.5; margin-bottom: 15px; }
+    .feedback-actions { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+    .cadastro-form { display: flex; flex-direction: column; gap: 15px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { margin-bottom: 5px; font-weight: 600; font-size: 14px; color: #374151; }
+    .cadastro-form textarea { resize: vertical; min-height: 120px; }
+    .submit-btn { width: 100%; padding: 12px; background: var(--color-accent-blue); border: none; border-radius: 8px; color: white; font-size: 1.1rem; cursor: pointer; margin-top: 10px; font-weight: bold; transition: background-color 0.2s; }
+    .submit-btn:hover { background: var(--color-accent-darker); }
 </style>
 </head>
 <body>
 
 <div class="sidebar">
-    <h1>App <span class="blue">Feedback</span></h1>
+    <h1>Painel <span class="blue">Gestão</span></h1>
 
-    <div class="photo"></div>
-
-    <div class="username">Rodrigo</div>
-    <div class="sub">Gestão escolar</div>
-
-    <div class="menu-button"><span class="emoji">📊</span> Relatórios</div>
-    <div class="menu-button"><span class="emoji">💬</span> Mensagens</div>
-    <div class="menu-button"><span class="emoji">⚙️</span> Configurações</div>
-    <div class="menu-button" onclick="window.location.href='index.html'">
-        <span class="emoji">🚪</span> Sair
+    <div class="profile-section">
+        <div class="photo">R</div>
+        <div class="username">Rodrigo</div>
+        <div class="sub">Gestão Escolar</div>
     </div>
     
+    <div class="menu-container">
+        <button class="menu-button active" id="muralButton">
+            <span class="emoji">💬</span> Mural de Feedbacks
+        </button>
+        <button class="menu-button" id="reportsButton">
+            <span class="emoji">📊</span> Relatórios
+        </button>
+        <button class="menu-button" id="settingsButton">
+            <span class="emoji">⚙️</span> Configurações
+        </button>
+        <button class="menu-button logout-button" onclick="alert('Voltando para a tela de Início...'); window.location.href='index.html'">
+            <span class="emoji">🚪</span> Sair
+        </button>
+    </div>
 </div>
 
 <div class="content">
-    <div class="welcome-card">
-        <h2>Bem-vindo, Rodrigo!</h2>
-        <p>Aqui você pode acompanhar mensagens, relatórios e mais.</p>
+    <div id="mainContentArea">
     </div>
 </div>
+
+<script>
+    const mainContentArea = document.getElementById('mainContentArea');
+    const muralButton = document.getElementById('muralButton');
+    const reportsButton = document.getElementById('reportsButton');
+    const settingsButton = document.getElementById('settingsButton'); 
+    const menuButtons = [muralButton, reportsButton, settingsButton];
+    const loggedInUser = "Rodrigo (Gestão)"; 
+    
+    // Simulação de feedbacks (adicionando campo 'response' opcional)
+    let feedbacks = [
+        { id: 1, aluno: "Maria P.", comentario: "Sugiro mais exercícios práticos de programação, principalmente em JavaScript. Estão ajudando muito!", data: "27/Nov", likes: 8, categoria: "Sugestão", response: null },
+        { id: 2, aluno: "Professor X", comentario: "As aulas de cálculo estão muito claras, excelente material e didática!", data: "28/Nov", likes: 15, categoria: "Elogio", response: "Obrigado pelo feedback, Professor! Ficamos felizes em saber que o material está sendo bem recebido. Vamos garantir que a qualidade seja mantida." },
+        { id: 3, aluno: "Lucas G.", comentario: "O laboratório de física está sempre bem organizado e com equipamentos novos. Bom trabalho!", data: "26/Nov", likes: 22, categoria: "Elogio", response: null },
+        { id: 4, aluno: "Ana F.", comentario: "Houve um problema com o link do material de leitura da semana passada. Poderiam verificar o arquivo PDF?", data: "25/Nov", likes: 3, categoria: "Problema", response: null },
+        { id: 5, aluno: "Pedro C.", comentario: "Adorei o novo projeto de robótica. Poderíamos ter mais atividades assim.", data: "29/Nov", likes: 12, categoria: "Sugestão", response: "Que ótimo que você gostou! Já estamos planejando um evento de robótica maior no próximo semestre. Fique de olho!" },
+    ];
+    // ----------------------------------------------------
+
+    // --- Lógica de Tema Claro/Escuro (Copiada do Painel Aluno) ---
+    function getTheme() {
+        return localStorage.getItem('theme') || 'dark';
+    }
+
+    function setTheme(theme) {
+        localStorage.setItem('theme', theme);
+        const themeSelect = document.getElementById('theme-select');
+        
+        if (theme === 'light') {
+            document.body.classList.add('light-mode');
+            if (themeSelect) themeSelect.value = 'light';
+        } else {
+            document.body.classList.remove('light-mode');
+            if (themeSelect) themeSelect.value = 'dark';
+        }
+
+        // Re-renderiza a tela atual após a mudança de tema
+        const activeButton = menuButtons.find(btn => btn.classList.contains('active'));
+        if (activeButton === muralButton) {
+            renderMuralScreen();
+        } else if (activeButton === reportsButton) {
+            renderReportsScreen();
+        } else if (activeButton === settingsButton) {
+            renderSettingsScreen();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        setTheme(getTheme());
+    });
+
+    // --- Helper functions ---
+
+    function setActiveButton(activeButton) {
+        menuButtons.forEach(button => {
+            button.classList.remove('active');
+        });
+        if (activeButton) {
+            activeButton.classList.add('active');
+        }
+    }
+
+    function updateFeedbacks(newFeedbacks) {
+        feedbacks = newFeedbacks;
+        // Re-renderiza a tela atual após a mudança
+        const activeButton = menuButtons.find(btn => btn.classList.contains('active'));
+        if (activeButton === muralButton) {
+            renderMuralScreen();
+        }
+    }
+    
+    // --- Funções de Gestão: Responder ---
+
+    function handleResponseSubmit(event, id) {
+        event.preventDefault();
+        
+        const responseText = document.getElementById('response-text').value;
+
+        if (responseText.length < 5) {
+            alert('A resposta deve ter pelo menos 5 caracteres.');
+            return;
+        }
+
+        const newFeedbacks = feedbacks.map(f => {
+            if (f.id === id) {
+                return { ...f, response: responseText };
+            }
+            return f;
+        });
+
+        updateFeedbacks(newFeedbacks);
+        alert('Resposta enviada com sucesso para o feedback!');
+        renderMuralScreen(); // Retorna para o mural
+    }
+
+    function renderResponseScreen(feedback) {
+        setActiveButton(null); // Não define um botão ativo
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>✍️ Responder Feedback #${feedback.id}</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Responda ao feedback de **${feedback.aluno}** (${feedback.categoria}).
+                </p>
+                
+                <div class="feedback-card-gestao" style="margin-bottom: 25px;">
+                    <div class="feedback-header">
+                        <div class="feedback-meta">
+                            Postado por <strong>${feedback.aluno}</strong>
+                            <br>${feedback.data} | Categoria: ${feedback.categoria}
+                        </div>
+                    </div>
+                    <div class="feedback-text">${feedback.comentario}</div>
+                </div>
+
+                <h3>Sua Resposta:</h3>
+
+                <form class="cadastro-form" id="responseForm">
+                    
+                    <div class="form-group">
+                        <label for="response-text">Resposta da Gestão (Máx 500 caracteres)</label>
+                        <textarea id="response-text" rows="5" placeholder="Digite sua resposta aqui..." required maxlength="500">${feedback.response || ''}</textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Enviar Resposta
+                    </button>
+                    <button type="button" class="action-button" onclick="renderMuralScreen()" style="background: #9ca3af; color: white; border: none; margin-top: 5px; width: 100%;">
+                        Cancelar
+                    </button>
+                </form>
+            </div>
+        `;
+
+        document.getElementById('responseForm').addEventListener('submit', (e) => handleResponseSubmit(e, feedback.id));
+    }
+
+
+    // --- Renderização do Card de Feedback ---
+
+    function createFeedbackCard(feedback) {
+        
+        const card = document.createElement('div');
+        card.className = 'feedback-card-gestao';
+        card.style.borderLeft = `5px solid ${getComputedStyle(document.documentElement).getPropertyValue('--color-accent-blue')}`;
+
+        let responseHTML = '';
+        let responseButtonText = feedback.response ? '🖊️ Editar Resposta' : '📣 Responder';
+
+        if (feedback.response) {
+            responseHTML = `
+                <div class="response-card">
+                    <strong>Resposta da Gestão (Você):</strong>
+                    <p style="margin: 5px 0 0 0;">${feedback.response}</p>
+                </div>
+            `;
+        }
+
+        card.innerHTML = `
+            <div class="feedback-header">
+                <div class="feedback-meta">
+                    Postado por <strong>${feedback.aluno}</strong>
+                    <br>${feedback.data} | Categoria: ${feedback.categoria} | Likes: ${feedback.likes}
+                </div>
+            </div>
+            <div class="feedback-text">${feedback.comentario}</div>
+            <div class="feedback-actions">
+                <button class="action-button respond-button" data-id="${feedback.id}" data-action="respond">
+                    ${responseButtonText}
+                </button>
+            </div>
+            ${responseHTML}
+        `;
+        
+        card.querySelector('.respond-button').addEventListener('click', () => renderResponseScreen(feedback));
+
+        return card;
+    }
+
+    // --- TELA 1: MURAL DE FEEDBACKS (Mural Gestão) ---
+    
+    function renderMuralScreen() {
+        setActiveButton(muralButton);
+        
+        // Ordena: Problemas não respondidos no topo, depois sugestões não respondidas, depois o resto por likes
+        const feedbacksToRender = [...feedbacks].sort((a, b) => {
+            const getPriority = (f) => {
+                if (!f.response) {
+                    if (f.categoria === 'Problema') return 3;
+                    if (f.categoria === 'Sugestão') return 2;
+                }
+                if (f.response) return 0; // Respondido, menor prioridade de visualização imediata
+                return 1; // Outros não respondidos (Geral/Elogio)
+            };
+            
+            const priorityA = getPriority(a);
+            const priorityB = getPriority(b);
+
+            if (priorityA !== priorityB) {
+                return priorityB - priorityA; 
+            }
+            return b.likes - a.likes; // Se a prioridade for igual, ordena por likes
+        });
+        
+        const title = '💬 Mural de Feedbacks Recebidos'; 
+        
+        let feedbackListHTML = '';
+        if (feedbacksToRender.length > 0) {
+            const feedbackListContainer = document.createElement('div');
+            feedbackListContainer.className = 'feedback-list';
+            feedbacksToRender.forEach(f => {
+                feedbackListContainer.appendChild(createFeedbackCard(f));
+            });
+            feedbackListHTML = feedbackListContainer.outerHTML; 
+        } else {
+            feedbackListHTML = `<p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; text-align: center; padding: 20px;">Nenhum feedback cadastrado ainda.</p>`;
+        }
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>${title}</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Revise os feedbacks e utilize o botão **Responder** para dar um retorno oficial da Gestão. Os feedbacks são priorizados para mostrar problemas não respondidos primeiro.
+                </p>
+                ${feedbackListHTML}
+            </div>
+        `;
+    }
+
+    // --- TELA 2: RELATÓRIOS ---
+    function renderReportsScreen() {
+        setActiveButton(reportsButton);
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>📊 Relatórios e Métricas</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Aqui você veria gráficos e dados estatísticos.
+                </p>
+                
+                <table style="width: 100%; border-collapse: collapse; margin-top: 20px; color: var(--color-text-dark);">
+                    <thead>
+                        <tr style="background-color: #f3f4f6;">
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Métrica</th>
+                            <th style="padding: 10px; border: 1px solid #e5e7eb; text-align: left;">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">Total de Feedbacks</td>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">${feedbacks.length}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">Problemas Não Respondidos</td>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">${feedbacks.filter(f => f.categoria === 'Problema' && !f.response).length}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">Taxa de Resposta da Gestão</td>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">${((feedbacks.filter(f => f.response).length / feedbacks.length) * 100).toFixed(1)}%</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">Média de Likes por Post</td>
+                            <td style="padding: 10px; border: 1px solid #e5e7eb;">${(feedbacks.reduce((sum, f) => sum + f.likes, 0) / feedbacks.length).toFixed(1)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+        `;
+    }
+    
+    // --- TELA 3: CONFIGURAÇÕES (Com Modo Claro/Escuro) ---
+
+    function renderSettingsScreen() {
+        setActiveButton(settingsButton); 
+        
+        mainContentArea.innerHTML = `
+            <div class="content-card">
+                <h2>⚙️ Configurações da Conta</h2>
+                <p style="color: ${getComputedStyle(document.documentElement).getPropertyValue('--color-text-subtle')}; margin-bottom: 20px;">
+                    Gerencie suas informações pessoais e preferências.
+                </p>
+                <form class="cadastro-form" onsubmit="event.preventDefault(); alert('Configurações salvas!');">
+
+                    <h3>Detalhes do Perfil</h3>
+
+                    <div class="form-group">
+                        <label for="name">Nome Completo</label>
+                        <input type="text" id="name" value="Rodrigo" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+                        <input type="email" id="email" value="rodrigo@gestao.com" required>
+                    </div>
+
+                    <h3>Preferências</h3>
+
+                    <div class="form-group">
+                        <label for="theme-select">Tema do Painel</label>
+                        <select id="theme-select" onchange="setTheme(this.value)">
+                            <option value="dark">Escuro (Padrão)</option>
+                            <option value="light">Claro</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Salvar Alterações</button>
+                </form>
+            </div>
+        `;
+        // Define o valor do seletor de tema com base no tema atual
+        document.getElementById('theme-select').value = getTheme();
+    }
+    
+    // --- Event Listeners and Initialization ---
+
+    muralButton.addEventListener('click', renderMuralScreen);
+    reportsButton.addEventListener('click', renderReportsScreen);
+    settingsButton.addEventListener('click', renderSettingsScreen); 
+
+    // Initial load: Render the Mural screen by default
+    document.addEventListener('DOMContentLoaded', () => renderMuralScreen());
+
+    // Custom alert function (Copiada do Painel Aluno)
+    function alert(message) {
+        console.log(`[USER ALERT]: ${message}`);
+        const tempDiv = document.createElement('div');
+        tempDiv.style.cssText = `
+            position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%);
+            background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            z-index: 1000; font-family: Inter, sans-serif; color: black;
+            text-align: center; max-width: 90%;
+        `;
+        tempDiv.innerHTML = `
+            <p style="margin-bottom: 15px; font-size: 16px;">${message.replace(/\n/g, '<br')}</p>
+            <button onclick="this.parentNode.remove()" style="background:var(--color-accent-blue); color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-weight: bold;">OK</button>
+        `;
+        document.body.appendChild(tempDiv);
+    }
+</script>
 
 </body>
 </html>

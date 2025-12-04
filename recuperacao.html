@@ -14,16 +14,18 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', Arial, sans-serif;
+            transition: background-color 0.3s;
         }
 
         .recovery-box {
             background: #111;
             width: 350px;
             border-radius: 15px;
-            box-shadow: 0 0 15px #1b2ed9;
+            box-shadow: 0 0 20px rgba(27, 46, 217, 0.7); /* Efeito mais sutil */
             overflow: hidden;
             text-align: center;
+            transition: box-shadow 0.3s;
         }
 
         .header {
@@ -39,12 +41,18 @@
 
         .content {
             padding: 25px;
+            min-height: 250px; /* Garante tamanho mínimo */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         p {
-            color: white;
+            color: #ccc;
             margin-bottom: 15px;
-            font-size: 1rem;
+            font-size: 0.95rem;
+            line-height: 1.4;
         }
 
         input {
@@ -53,9 +61,16 @@
             margin: 10px 0;
             border: 1px solid #1b2ed9;
             border-radius: 10px;
-            background: black;
+            background: #000;
             color: white;
             font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #4a63ff;
         }
 
         button {
@@ -69,6 +84,7 @@
             cursor: pointer;
             margin-top: 15px;
             font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
         }
 
         button:hover {
@@ -80,10 +96,23 @@
             text-decoration: none;
             display: block;
             margin-top: 15px;
+            font-size: 0.9rem;
+            transition: color 0.2s;
         }
 
         a:hover {
             text-decoration: underline;
+            color: #4a63ff;
+        }
+
+        /* Classes de estado */
+        .hidden {
+            display: none !important;
+        }
+        .success-message {
+            color: #22c55e;
+            font-weight: bold;
+            margin-top: 20px;
         }
     </style>
 </head>
@@ -96,52 +125,186 @@
         </div>
 
         <div class="content">
-            <p id="textoInfo">Enviar link para seu e-mail</p>
+            <div id="step1">
+                <p id="textoInfo">Enviaremos um link e um código de segurança para seu e-mail.</p>
+                <input id="email" type="email" placeholder="Digite seu e-mail" required>
+                <button onclick="iniciarRecuperacao()">Enviar link</button>
+            </div>
 
-            <input id="email" type="email" placeholder="Digite seu e-mail">
-            <button onclick="enviarRecuperacao()">Enviar link</button>
+            <div id="step2" class="hidden">
+                <p id="textoVerificacao" style="color: #ffcc00;">Um código foi enviado. Verifique o **console (F12)** para o código de simulação.</p>
+                <input id="codigo" type="text" placeholder="Digite o código de 6 dígitos" maxlength="6" required>
+                <button onclick="verificarCodigo()">Verificar Código</button>
+            </div>
 
-            <!-- VOLTA PARA LOGIN CORRESPONDENTE -->
+            <div id="step3" class="hidden">
+                <p style="color: #22c55e;">Código verificado com sucesso. Digite sua nova senha.</p>
+                <input id="novaSenha" type="password" placeholder="Nova Senha" required>
+                <input id="confirmarSenha" type="password" placeholder="Confirme a Nova Senha" required>
+                <button onclick="salvarNovaSenha()">Salvar Nova Senha</button>
+            </div>
+            
+            <p id="msgSucesso" class="hidden success-message">✅ Sua senha foi alterada com sucesso!</p>
+
             <a id="voltarLogin">Voltar para tela de login</a>
         </div>
 
     </div>
 
     <script>
-        // Captura o tipo (aluno ou gestor)
+        // Variáveis de Estado
+        let recoveryCode = null;
+        let userEmail = null;
+        const LOGIN_URL = "login.html";
+
+        // --- Configuração Inicial ---
         const params = new URLSearchParams(window.location.search);
         const tipo = params.get("tipo");
 
         const titulo = document.getElementById("tituloRec");
         const textoInfo = document.getElementById("textoInfo");
         const linkVoltar = document.getElementById("voltarLogin");
+        const step1 = document.getElementById("step1");
+        const step2 = document.getElementById("step2");
+        const step3 = document.getElementById("step3");
+        const emailInput = document.getElementById("email");
+        const msgSucesso = document.getElementById("msgSucesso");
+
 
         // Ajusta textos conforme o tipo
         if (tipo === "aluno") {
             titulo.textContent = "Recuperar Senha - Aluno";
-            textoInfo.textContent = "Enviaremos um link para recuperação da conta do aluno.";
-            linkVoltar.href = "login.html?tipo=aluno";
+            linkVoltar.href = `${LOGIN_URL}?tipo=aluno`;
         }
         else if (tipo === "gestor") {
             titulo.textContent = "Recuperar Senha - Gestão";
-            textoInfo.textContent = "Enviaremos um link para recuperação da conta da gestão.";
-            linkVoltar.href = "login.html?tipo=gestor";
+            linkVoltar.href = `${LOGIN_URL}?tipo=gestor`;
         }
         else {
             linkVoltar.href = "index.html"; // fallback
         }
+        
+        // --- Funções de Simulação ---
 
-        function enviarRecuperacao() {
-            const email = document.getElementById("email").value;
+        // Função para gerar um código de 6 dígitos
+        function generateCode() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
 
-            if (!email) {
-                alert("Digite seu e-mail!");
+        // --- Lógica de Fluxo ---
+
+        function iniciarRecuperacao() {
+            const email = emailInput.value;
+
+            if (!email || !email.includes('@') || !email.includes('.')) {
+                alert("Por favor, digite um e-mail válido.");
                 return;
             }
 
-            console.log("ENVIANDO RECUPERAÇÃO:", { email, tipo });
+            // SIMULAÇÃO: Geração e "envio" do código
+            recoveryCode = generateCode();
+            userEmail = email;
 
-            alert("Se o e-mail existir, enviaremos a recuperação!");
+            console.log("\n==============================================");
+            console.log("SIMULAÇÃO DE E-MAIL ENVIADO:");
+            console.log(`Para: ${userEmail}`);
+            console.log(`Tipo de Conta: ${tipo}`);
+            console.log(`Seu Código de Recuperação É: **${recoveryCode}**`);
+            console.log(`Link de Ação Direta (copie e cole no navegador para ir direto): ${window.location.origin}${window.location.pathname}?tipo=${tipo}&action=reset&code=${recoveryCode}`);
+            console.log("==============================================");
+            
+            // SIMULAÇÃO: Transiciona para o Passo 2
+            step1.classList.add('hidden');
+            step2.classList.remove('hidden');
+            document.getElementById("codigo").focus(); // Foca no campo de código
+            alert(`Link e código enviados para ${userEmail}. Verifique o CONSOLE (F12) para o código.`);
+        }
+
+        function verificarCodigo() {
+            const codigoDigitado = document.getElementById("codigo").value.trim();
+
+            if (codigoDigitado === recoveryCode) {
+                // Sucesso: Transiciona para o Passo 3
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+                document.getElementById("novaSenha").focus();
+                alert("Código correto! Prossiga para definir sua nova senha.");
+            } else {
+                alert("Código de verificação inválido. Tente novamente.");
+            }
+        }
+
+        function salvarNovaSenha() {
+            const novaSenha = document.getElementById("novaSenha").value;
+            const confirmarSenha = document.getElementById("confirmarSenha").value;
+
+            if (novaSenha.length < 6) {
+                alert("A nova senha deve ter pelo menos 6 caracteres.");
+                return;
+            }
+
+            if (novaSenha !== confirmarSenha) {
+                alert("As senhas não coincidem. Digite novamente.");
+                return;
+            }
+
+            // SIMULAÇÃO: Senha alterada no "servidor"
+            console.log("\n==============================================");
+            console.log(`SUCESSO: Senha alterada para o usuário ${userEmail} (${tipo})`);
+            console.log(`Nova Senha (Simulada): ${novaSenha}`);
+            console.log("==============================================");
+
+            // Exibe mensagem de sucesso e esconde formulário
+            step3.classList.add('hidden');
+            msgSucesso.classList.remove('hidden');
+            
+            // Opcional: Redireciona para o login após 5 segundos
+            setTimeout(() => {
+                window.location.href = linkVoltar.href;
+            }, 5000);
+            
+            alert("Senha alterada com sucesso! Você será redirecionado em 5 segundos.");
+        }
+        
+        // --- Inicialização com Link de Recuperação Direta (Simulação) ---
+        
+        function checkUrlForResetAction() {
+            const action = params.get("action");
+            const code = params.get("code");
+            
+            if (action === 'reset' && code && tipo) {
+                // SIMULAÇÃO: O link enviado por e-mail foi clicado
+                recoveryCode = code;
+                userEmail = "email@recuperado.com"; // Simula que o email foi extraído do token do link
+                
+                // Pula o Passo 1 e vai direto para o Passo 3
+                step1.classList.add('hidden');
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+                titulo.textContent = `Nova Senha - ${tipo === 'aluno' ? 'Aluno' : 'Gestão'}`;
+                
+                alert("Link de recuperação validado. Defina sua nova senha.");
+            }
+        }
+        
+        // Inicia a verificação ao carregar a página
+        document.addEventListener('DOMContentLoaded', checkUrlForResetAction);
+
+        // Custom alert function (Para fins de demonstração)
+        function alert(message) {
+            console.log(`[USER ALERT]: ${message}`);
+            const tempDiv = document.createElement('div');
+            tempDiv.style.cssText = `
+                position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%);
+                background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,0.4);
+                z-index: 1000; font-family: Inter, sans-serif; color: black;
+                text-align: center; max-width: 90%;
+            `;
+            tempDiv.innerHTML = `
+                <p style="margin-bottom: 15px; font-size: 16px;">${message.replace(/\n/g, '<br')}</p>
+                <button onclick="this.parentNode.remove()" style="background:#1b2ed9; color:white; padding:10px 20px; border:none; border-radius:5px; cursor:pointer; font-weight: bold;">OK</button>
+            `;
+            document.body.appendChild(tempDiv);
         }
     </script>
 
